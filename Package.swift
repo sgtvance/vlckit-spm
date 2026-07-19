@@ -1,13 +1,13 @@
-// swift-tools-version: 5.7
+// swift-tools-version: 5.9
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
-let vlcBinary = Target.binaryTarget(name: "VLCKit-all", url: "https://github.com/tylerjonesio/vlckit-spm/releases/download/3.6.0/VLCKit-all.xcframework.zip", checksum: "5da4747e001900bbb4153f58db2be4695096c9c2350aea00376ad67b39c053f6")
+let vlcBinary = Target.binaryTarget(name: "VLCKit-all", url: "https://github.com/sgtvance/vlckit-spm/releases/download/3.7.3/VLCKit-all.xcframework.zip", checksum: "4adf388dcb5749dfe95583bd5bc2cba18c02b85eb37477f496e217aa6ee375a4")
 
 let package = Package(
     name: "vlckit-spm",
-    platforms: [.macOS(.v10_13), .iOS(.v11), .tvOS(.v11)],
+    platforms: [.macOS(.v10_13), .iOS(.v12), .tvOS(.v12)],
     products: [
         .library(
             name: "VLCKitSPM",
