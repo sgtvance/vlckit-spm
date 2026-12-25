@@ -3,11 +3,11 @@
 
 import PackageDescription
 
-let vlcBinary = Target.binaryTarget(name: "VLCKit-all", url: "https://github.com/sgtvance/vlckit-spm/releases/download/3.7.3/VLCKit-all.xcframework.zip", checksum: "4adf388dcb5749dfe95583bd5bc2cba18c02b85eb37477f496e217aa6ee375a4")
+let vlcBinary = Target.binaryTarget(name: "VLCKit-all", url: "https://github.com/sgtvance/vlckit-spm/releases/download/3.7.5/VLCKit-all.xcframework.zip", checksum: "3a940b3be0387f7c011ebc7318a7e95cd8f79f438b71824c4813b68fbf8e31ba")
 
 let package = Package(
     name: "vlckit-spm",
-    platforms: [.macOS(.v10_13), .iOS(.v12), .tvOS(.v12)],
+    platforms: [.iOS(.v12)],
     products: [
         .library(
             name: "VLCKitSPM",
@@ -22,20 +22,19 @@ let package = Package(
                 .target(name: "VLCKit-all")
             ], linkerSettings: [
                 .linkedFramework("QuartzCore", .when(platforms: [.iOS])),
-                .linkedFramework("CoreText", .when(platforms: [.iOS, .tvOS])),
-                .linkedFramework("AVFoundation", .when(platforms: [.iOS, .tvOS])),
+                .linkedFramework("CoreText", .when(platforms: [.iOS])),
+                .linkedFramework("AVFoundation", .when(platforms: [.iOS])),
                 .linkedFramework("Security", .when(platforms: [.iOS])),
                 .linkedFramework("CFNetwork", .when(platforms: [.iOS])),
-                .linkedFramework("AudioToolbox", .when(platforms: [.iOS, .tvOS])),
-                .linkedFramework("OpenGLES", .when(platforms: [.iOS, .tvOS])),
+                .linkedFramework("AudioToolbox", .when(platforms: [.iOS])),
+                .linkedFramework("OpenGLES", .when(platforms: [.iOS])),
                 .linkedFramework("CoreGraphics", .when(platforms: [.iOS])),
-                .linkedFramework("VideoToolbox", .when(platforms: [.iOS, .tvOS])),
-                .linkedFramework("CoreMedia", .when(platforms: [.iOS, .tvOS])),
-                .linkedLibrary("c++", .when(platforms: [.iOS, .tvOS])),
-                .linkedLibrary("xml2", .when(platforms: [.iOS, .tvOS])),
-                .linkedLibrary("z", .when(platforms: [.iOS, .tvOS])),
-                .linkedLibrary("bz2", .when(platforms: [.iOS, .tvOS])),
-                .linkedFramework("Foundation", .when(platforms: [.macOS])),
+                .linkedFramework("VideoToolbox", .when(platforms: [.iOS])),
+                .linkedFramework("CoreMedia", .when(platforms: [.iOS])),
+                .linkedLibrary("c++", .when(platforms: [.iOS])),
+                .linkedLibrary("xml2", .when(platforms: [.iOS])),
+                .linkedLibrary("z", .when(platforms: [.iOS])),
+                .linkedLibrary("bz2", .when(platforms: [.iOS])),
                 .linkedLibrary("iconv")
             ]),
     ]

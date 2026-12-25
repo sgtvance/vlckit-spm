@@ -1,25 +1,24 @@
 #!/bin/bash
 #
-# Downloads the official VLCKit binaries from VideoLAN, merges them into a
-# single xcframework, zips it, and updates Package.swift with the new checksum.
+# Downloads the official iOS binaries of VLCKit from VideoLAN, packs them into
+# an xcframework without debug symbols, and updates Package.swift with the new
+# checksum.
 #
 # Usage:
 #   ./generate.sh
 #
 # Override the version/build via environment variables, e.g.:
-#   TAG_VERSION=3.7.3 BUILD_HASH=319ed2c0-79128878 ./generate.sh
+#   TAG_VERSION=3.7.5 BUILD_HASH=a213fd11-6de05adc ./generate.sh
 #
 # Find available builds at https://download.videolan.org/pub/cocoapods/prod/
 set -euo pipefail
 
-TAG_VERSION="${TAG_VERSION:-3.7.3}"
-BUILD_HASH="${BUILD_HASH:-319ed2c0-79128878}"
+TAG_VERSION="${TAG_VERSION:-3.7.5}"
+BUILD_HASH="${BUILD_HASH:-a213fd11-6de05adc}"
 REPO_URL="${REPO_URL:-https://github.com/sgtvance/vlckit-spm}"
 BASE_URL="https://download.videolan.org/pub/cocoapods/prod"
 
 IOS_URL="$BASE_URL/MobileVLCKit-$TAG_VERSION-$BUILD_HASH.tar.xz"
-MACOS_URL="$BASE_URL/VLCKit-$TAG_VERSION-$BUILD_HASH.tar.xz"
-TVOS_URL="$BASE_URL/TVVLCKit-$TAG_VERSION-$BUILD_HASH.tar.xz"
 
 rm -rf .tmp
 mkdir .tmp
@@ -30,38 +29,24 @@ download() {
     curl -fsSL --retry 3 -o "$1" "$2"
 }
 
-download .tmp/MobileVLCKit.tar.xz "$IOS_URL" &
-download .tmp/VLCKit.tar.xz "$MACOS_URL" &
-download .tmp/TVVLCKit.tar.xz "$TVOS_URL" &
-wait
-
+download .tmp/MobileVLCKit.tar.xz "$IOS_URL"
 tar -xf .tmp/MobileVLCKit.tar.xz -C .tmp/
-tar -xf .tmp/VLCKit.tar.xz -C .tmp/
-tar -xf .tmp/TVVLCKit.tar.xz -C .tmp/
 
 IOS_LOCATION=".tmp/MobileVLCKit-binary/MobileVLCKit.xcframework"
-TVOS_LOCATION=".tmp/TVVLCKit-binary/TVVLCKit.xcframework"
-MACOS_LOCATION=".tmp/VLCKit - binary package/VLCKit.xcframework"
+SLICES=("$IOS_LOCATION/ios-arm64_x86_64-simulator" "$IOS_LOCATION/ios-arm64_armv7_armv7s")
 
-# Merge into one xcframework. Debug symbols are packaged separately below —
-# embedding them quadruples the download every package consumer has to make.
+# Debug symbols are packaged separately below: embedding them quadruples the
+# download every package consumer has to make.
 xcodebuild -create-xcframework \
-    -framework "$MACOS_LOCATION/macos-arm64_x86_64/VLCKit.framework" \
-    -framework "$TVOS_LOCATION/tvos-arm64_x86_64-simulator/TVVLCKit.framework" \
-    -framework "$TVOS_LOCATION/tvos-arm64/TVVLCKit.framework" \
-    -framework "$IOS_LOCATION/ios-arm64_i386_x86_64-simulator/MobileVLCKit.framework" \
-    -framework "$IOS_LOCATION/ios-arm64_armv7_armv7s/MobileVLCKit.framework" \
+    -framework "${SLICES[0]}/MobileVLCKit.framework" \
+    -framework "${SLICES[1]}/MobileVLCKit.framework" \
     -output .tmp/VLCKit-all.xcframework
 
 ditto -c -k --sequesterRsrc --keepParent ".tmp/VLCKit-all.xcframework" ".tmp/VLCKit-all.xcframework.zip"
 
 # Collect debug symbols into a companion archive, grouped by slice
 mkdir .tmp/VLCKit-all-dSYMs
-for slice in "$MACOS_LOCATION/macos-arm64_x86_64" \
-             "$TVOS_LOCATION/tvos-arm64_x86_64-simulator" \
-             "$TVOS_LOCATION/tvos-arm64" \
-             "$IOS_LOCATION/ios-arm64_i386_x86_64-simulator" \
-             "$IOS_LOCATION/ios-arm64_armv7_armv7s"; do
+for slice in "${SLICES[@]}"; do
     cp -R "$slice/dSYMs" ".tmp/VLCKit-all-dSYMs/$(basename "$slice")"
 done
 ditto -c -k --sequesterRsrc --keepParent ".tmp/VLCKit-all-dSYMs" ".tmp/VLCKit-all-dSYMs.zip"
